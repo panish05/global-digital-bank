@@ -1,0 +1,11 @@
+account_number,name,age,balance,account_type,status,pin
+1001,Panish,21,20000.0,Savings,Active,
+1002,Navjot,21,20000.0,Savings,Active,
+1003,John Doe,25,1000.0,Savings,Active,
+1004,Jane Smith,30,2000.0,Current,Active,
+1005,John Johnson,28,1500.0,Savings,Active,
+1006,Alice Brown,35,3000.0,Current,Inactive,
+1007,Bob Wilson,22,500.0,Savings,Active,
+1008,Test User,25,1300.0,Savings,Active,
+1009,Test User,25,1300.0,Savings,Active,
+1010,One,43,29980.0,Savings,Active,

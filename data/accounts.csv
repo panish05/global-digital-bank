@@ -1,5 +1,9 @@
 account_number,name,age,balance,account_type,status,pin
-1001,Vikas,18,150000.0,Savings,Inactive,
-1002,Hemanth,20,50000.0,Current,Active,
-1003,yahya,100,10000.0,Savings,Active,
-1004,yahya,1001,100000.0,Savings,Active,
+1001,John Doe,25,1200.0,Savings,Inactive,1234
+1002,Jane Smith,30,1600.0,Current,Active,
+1003,Chandana,20,20000.0,Savings,Active,
+1004,Someone,22,40000.0,Savings,Active,1004
+1005,Test User,25,1300.0,Savings,Active,
+1006,Someone,22,2222.0,Savings,Active,
+1007,Test User,25,1300.0,Savings,Active,
+1008,New User,30,2000.0,Savings,Active,
