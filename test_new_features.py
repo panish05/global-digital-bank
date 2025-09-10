@@ -41,7 +41,7 @@ def test_new_features(bank, acc_no):
     print("\n=== Testing New Features ===")
 
     # F9: Simple Interest Calculator
-    ok, interest = bank.calculate_simple_interest(acc_no, 5, 2)
+    ok, interest = bank.calculate_simple_interest(acc_no, 2)
     print(f"F9 Simple Interest: {interest:.2f}" if ok else f"F9 Error: {interest}")
 
     # F10: Daily Transaction Limit Check

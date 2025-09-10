@@ -67,7 +67,7 @@ def test_search_accounts_by_name():
 def test_calculate_simple_interest(account_number):
     print("Testing calculate_simple_interest...")
     bank = BankingService()
-    ok, result = bank.calculate_simple_interest(account_number, 5, 2)
+    ok, result = bank.calculate_simple_interest(account_number, 2)
     if ok:
         print(f"✓ Simple interest: {result}")
     else:

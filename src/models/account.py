@@ -1,5 +1,6 @@
 class Account:
     MIN_BALANCE = {"Savings": 500, "Current": 1000}
+    INTEREST_RATE = {"Savings": 5.0, "Current": 6.0}
     MAX_SINGLE_DEPOSIT = 100000.0
 
     def __init__(self,

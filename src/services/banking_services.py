@@ -17,29 +17,33 @@ class BankingService:
             # otherwise,start fresh from 1001
             self.next_account_number = BankingService.START_ACCOUNT_NO
 
-    def calculate_simple_interest(self, account_number, rate, time_years):
-        """F9: Calculate simple interest on balance at fixed rate."""
+    def calculate_simple_interest(self, account_number, time_years):
+        """F9: Calculate simple interest on balance at account-specific rate."""
         acc = self.get_account(account_number)
         if not acc:
             return False, "Account not found"
         try:
-            rate = float(rate)
             time_years = float(time_years)
         except ValueError:
-            return False, "Invalid rate or time"
+            return False, "Invalid time"
+        rate = Account.INTEREST_RATE[acc.account_type]
         interest = (acc.balance * rate * time_years) / 100
-        return True, interest
+        # Format time period to always show one decimal place
+        time_display = f"{time_years:.1f}"
+        details = f"Account Type: {acc.account_type}\nInterest Rate: {rate}%\nPrincipal Amount: ₹{acc.balance:.2f}\nTime Period: {time_display} years\nSimple Interest: ₹{interest:.2f}"
+        return True, details
 
-    def check_daily_transaction_limit(self, account_number, amount):
-        """F10: Check if deposit/withdrawal exceeds daily limit."""
+    def check_daily_transaction_limit(self, account_number):
+        """F10: Display remaining daily transaction limit for the account."""
         acc = self.get_account(account_number)
         if not acc:
             return False, "Account not found"
-        try:
-            amount = float(amount)
-        except ValueError:
-            return False, "Invalid amount"
-        return acc.check_daily_limit(amount)
+        from datetime import date
+        today = str(date.today())
+        current_total = acc.daily_transactions.get(today, 0.0)
+        limit = 50000.0
+        remaining = limit - current_total
+        return True, f"Daily transaction limit: ₹{limit}\nCurrent usage today: ₹{current_total}\nRemaining limit: ₹{remaining}"
 
     def transfer_funds(self, from_account_no, to_account_no, amount, pin=None):
         """F11: Transfer amount from one account to another with optional PIN check."""
@@ -112,17 +116,21 @@ class BankingService:
 
     def get_youngest_account_holder(self):
         """F14: Display details of youngest customer."""
-        if not self.accounts:
-            return False, "No accounts available"
-        youngest = min(self.accounts.values(), key=lambda acc: acc.age)
-        return True, youngest
+        active_accounts = [acc for acc in self.accounts.values() if acc.status == "Active"]
+        if not active_accounts:
+            return False, "No active accounts available"
+        youngest = min(active_accounts, key=lambda acc: acc.age)
+        details = f"Account Number: {youngest.account_number}\nName: {youngest.name}\nAge: {youngest.age}\nAccount Type: {youngest.account_type}\nBalance: {youngest.balance:.2f}\nStatus: {youngest.status}"
+        return True, details
 
     def get_oldest_account_holder(self):
         """F15: Display details of oldest customer."""
-        if not self.accounts:
-            return False, "No accounts available"
-        oldest = max(self.accounts.values(), key=lambda acc: acc.age)
-        return True, oldest
+        active_accounts = [acc for acc in self.accounts.values() if acc.status == "Active"]
+        if not active_accounts:
+            return False, "No active accounts available"
+        oldest = max(active_accounts, key=lambda acc: acc.age)
+        details = f"Account Number: {oldest.account_number}\nName: {oldest.name}\nAge: {oldest.age}\nAccount Type: {oldest.account_type}\nBalance: {oldest.balance:.2f}\nStatus: {oldest.status}"
+        return True, details
 
     def get_top_n_accounts_by_balance(self, n):
         """F16: Display accounts sorted by balance."""
@@ -223,15 +231,15 @@ class BankingService:
         save_accounts(self.accounts)
  
  
-    def create_account(self, name,age, account_type, intial_deposit=0):
+    def create_account(self, name, age, account_type, initial_deposit=0, pin=None):
         # ---- Basic Validation Checks ----
         if not name.strip():
             return None, "Name cannot be empty"
-       
+
         if int(age) < 18:
             return None, "Age must be 18 or above"
-       
- 
+
+
         # Normalize account type (capitalize first letter)
         account_type = account_type.title()
         if account_type not in Account.MIN_BALANCE:
@@ -239,19 +247,23 @@ class BankingService:
             return None , f"Invalid Account type. Choose from {list(Account.MIN_BALANCE.keys())}"
         min_req = Account.MIN_BALANCE[account_type]
 
-        if float(intial_deposit) < min_req:
-            return None, f"Intial deposit must be at least {min_req}"
-       
+        if float(initial_deposit) < min_req:
+            return None, f"Initial deposit must be at least {min_req}"
+
+        # PIN validation (optional)
+        if pin is not None and (not isinstance(pin, str) or not pin.isdigit() or len(pin) != 4):
+            return None, "PIN must be a 4-digit number"
+
         acc_no = self.next_account_number
-        acc = Account(acc_no, name,age, account_type, balance=float(intial_deposit))
+        acc = Account(acc_no, name, age, account_type, balance=float(initial_deposit), pin=pin)
         self.accounts[acc_no] = acc
         # 1001, 10002, 1003
         self.next_account_number += 1
- 
- 
-        log_transaction(acc_no, "CREATE", intial_deposit, acc.balance)
+
+
+        log_transaction(acc_no, "CREATE", initial_deposit, acc.balance)
         self.save_to_disk()
-        return acc, "Account created succesfully"
+        return acc, "Account created successfully"
    
  
     def get_account(self, account_number):

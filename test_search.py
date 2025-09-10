@@ -6,7 +6,7 @@ import sys
 import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), 'src')))
 
-from services.banking_services import BankingService
+from src.services.banking_services import BankingService
 
 def test_search_functionality():
     print("Testing Search by Name Functionality")
